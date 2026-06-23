@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CodeQuest AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg-base:#0C0E14;--bg-surface:#13151E;--bg-elevated:#1A1D28;--bg-hover:#1F2233;
+  --border:#252836;--border-bright:#2E3246;
+  --text-primary:#E8EAF2;--text-secondary:#7A7F96;--text-muted:#454A61;
+  --accent-purple:#7C5CFC;--accent-purple-dim:#4A357A;--accent-purple-glow:rgba(124,92,252,0.18);
+  --accent-green:#00D97E;--accent-green-dim:#00573A;--accent-green-glow:rgba(0,217,126,0.15);
+  --accent-amber:#F5A623;--accent-red:#F05252;
+  --font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:22px;
+  --transition:0.2s cubic-bezier(0.4,0,0.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg-base);color:var(--text-primary);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* TYPOGRAPHY */
+h1{font-size:2.25rem;font-weight:600;letter-spacing:-0.03em;line-height:1.15}
+h2{font-size:1.5rem;font-weight:600;letter-spacing:-0.02em}
+h3{font-size:1.1rem;font-weight:500}
+p{line-height:1.65;color:var(--text-secondary)}
+code,.mono{font-family:var(--font-mono)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:var(--radius-md);font-size:14px;font-weight:500;cursor:pointer;transition:all var(--transition);border:none;font-family:var(--font-sans)}
+.btn-primary{background:var(--accent-purple);color:#fff}
+.btn-primary:hover{background:#8E6FFD;box-shadow:0 0 24px var(--accent-purple-glow)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border-bright)}
+.btn-ghost:hover{background:var(--bg-hover);color:var(--text-primary)}
+.btn-green{background:var(--accent-green);color:#0C2E1E;font-weight:600}
+.btn-green:hover{box-shadow:0 0 24px var(--accent-green-glow)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:15px}
+
+/* CARDS */
+.card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
+.card-elevated{background:var(--bg-elevated);border:1px solid var(--border-bright)}
+
+/* PILL */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.pill-purple{background:var(--accent-purple-dim);color:#C4ADFF}
+.pill-green{background:var(--accent-green-dim);color:#4DFFA8}
+.pill-amber{background:rgba(245,166,35,0.15);color:var(--accent-amber)}
+
+/* ── LANDING ── */
+#screen-landing{flex-direction:column;align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden}
+.landing-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:0.4;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 30%,transparent 80%)}
+.landing-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,252,0.12) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none}
+.landing-content{position:relative;text-align:center;max-width:600px;z-index:1}
+.landing-eyebrow{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-purple);margin-bottom:1rem}
+.landing-headline{margin-bottom:1.25rem}
+.landing-headline span{background:linear-gradient(135deg,#7C5CFC,#00D97E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.landing-sub{font-size:1.05rem;margin-bottom:2.5rem;max-width:420px;margin-left:auto;margin-right:auto}
+.landing-stats{display:flex;gap:2.5rem;justify-content:center;margin-top:2.5rem}
+.stat-item{text-align:center}
+.stat-num{font-size:1.4rem;font-weight:600;color:var(--text-primary)}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* ── ONBOARDING ── */
+#screen-onboarding{flex-direction:column;align-items:center;justify-content:center;padding:2rem;min-height:100vh}
+.onboard-shell{width:100%;max-width:560px}
+.onboard-progress-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:2.5rem;overflow:hidden}
+.onboard-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent-purple),var(--accent-green));border-radius:2px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1)}
+.onboard-step{display:none}
+.onboard-step.active{display:block;animation:fadeSlideIn 0.35s ease both}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.onboard-q-num{font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem}
+.onboard-q-text{font-size:1.55rem;font-weight:600;letter-spacing:-0.02em;line-height:1.25;margin-bottom:.75rem;color:var(--text-primary)}
+.onboard-q-sub{font-size:14px;color:var(--text-secondary);margin-bottom:1.75rem}
+.option-grid{display:flex;flex-direction:column;gap:10px}
+.option-card{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition);user-select:none}
+.option-card:hover{border-color:var(--border-bright);background:var(--bg-hover)}
+.option-card.selected{border-color:var(--accent-purple);background:var(--accent-purple-glow)}
+.option-icon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0}
+.option-label{font-size:14px;font-weight:500;color:var(--text-primary)}
+.option-desc{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.onboard-textarea{width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;padding:14px 16px;resize:none;transition:border-color var(--transition);outline:none;line-height:1.6}
+.onboard-textarea:focus{border-color:var(--accent-purple)}
+.onboard-textarea::placeholder{color:var(--text-muted)}
+.ai-encouragement{background:var(--accent-purple-glow);border:1px solid var(--accent-purple-dim);border-radius:var(--radius-md);padding:12px 16px;margin-top:12px;display:none;gap:10px;align-items:flex-start}
+.ai-encouragement.show{display:flex}
+.ai-avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--accent-purple);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;color:#fff}
+.ai-enc-text{font-size:13px;color:var(--text-primary);line-height:1.5}
+.commitment-box{background:var(--bg-surface);border:1px solid var(--accent-purple-dim);border-radius:var(--radius-md);padding:20px;text-align:center;margin-bottom:1.5rem}
+.commitment-box h3{font-size:1.1rem;margin-bottom:.5rem}
+.commitment-box p{font-size:13px;margin-bottom:1rem}
+.commitment-check{display:flex;align-items:center;gap:10px;justify-content:center;cursor:pointer}
+.commitment-check input{width:18px;height:18px;accent-color:var(--accent-purple);cursor:pointer}
+.commitment-check label{font-size:14px;font-weight:500;color:var(--text-primary);cursor:pointer}
+.onboard-nav{display:flex;align-items:center;justify-content:space-between;margin-top:1.75rem}
+
+/* ── APP SHELL ── */
+#screen-app{flex-direction:column}
+.app-nav{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.75rem;border-bottom:1px solid var(--border);background:var(--bg-base);position:sticky;top:0;z-index:100;flex-shrink:0}
+.nav-logo{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.nav-logo-icon{width:28px;height:28px;background:var(--accent-purple);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.nav-center{display:flex;align-items:center;gap:6px}
+.nav-tab{padding:6px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;color:var(--text-secondary);transition:all var(--transition);background:transparent;border:none;font-family:var(--font-sans)}
+.nav-tab:hover{color:var(--text-primary);background:var(--bg-hover)}
+.nav-tab.active{color:var(--text-primary);background:var(--bg-elevated)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.xp-chip{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--bg-elevated);border:1px solid var(--border-bright);border-radius:20px;font-size:13px;font-weight:500}
+.xp-icon{color:var(--accent-purple);font-size:14px}
+.streak-chip{display:flex;align-items:center;gap:5px;padding:5px 12px;background:var(--bg-elevated);border:1px solid var(--border-bright);border-radius:20px;font-size:13px;font-weight:500;color:var(--accent-amber)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),var(--accent-green));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;color:#fff}
+.app-body{display:flex;flex:1;overflow:hidden;height:calc(100vh - 57px)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg-base);overflow-y:auto;padding:1.25rem .75rem}
+.sidebar-section-label{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;padding:.25rem .75rem;margin-bottom:.4rem;margin-top:1rem}
+.sidebar-section-label:first-child{margin-top:0}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all var(--transition);color:var(--text-secondary);font-size:13px;font-weight:500;border:1px solid transparent}
+.sidebar-item:hover{background:var(--bg-hover);color:var(--text-primary)}
+.sidebar-item.active{background:var(--accent-purple-glow);color:var(--text-primary);border-color:var(--accent-purple-dim)}
+.sidebar-item-icon{width:20px;text-align:center;font-size:15px}
+.sidebar-level-item{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 28px;border-radius:var(--radius-sm);cursor:pointer;transition:all var(--transition);color:var(--text-muted);font-size:12px;font-weight:500}
+.sidebar-level-item:hover:not(.locked){color:var(--text-secondary);background:var(--bg-hover)}
+.sidebar-level-item.done{color:var(--accent-green)}
+.sidebar-level-item.active-level{color:var(--text-primary)}
+.sidebar-level-item.locked{opacity:.4;cursor:default;pointer-events:none}
+.level-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* ── MAIN / MAP ── */
+.main-content{flex:1;overflow-y:auto;padding:2rem 2.5rem}
+.view{display:none}
+.view.active{display:block}
+.map-header{margin-bottom:2rem}
+.map-header h2{margin-bottom:.35rem}
+.chapter-scroll{display:flex;flex-direction:column;gap:3rem}
+.chapter-title-row{display:flex;align-items:center;gap:14px;margin-bottom:.4rem}
+.chapter-icon{width:40px;height:40px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chapter-icon.c1{background:linear-gradient(135deg,#2D1B69,#4A357A)}
+.chapter-icon.c2{background:linear-gradient(135deg,#0F3D29,#00573A)}
+.chapter-icon.c3{background:linear-gradient(135deg,#4A1A00,#7A3800)}
+.level-track{position:relative;padding-left:0}
+.level-track::before{content:'';position:absolute;left:16px;top:16px;bottom:16px;width:1px;background:var(--border);z-index:0}
+.level-node{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer}
+.level-node.is-locked{cursor:default;pointer-events:none}
+.level-node-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;position:relative;z-index:1;transition:all var(--transition);border:2px solid transparent}
+.level-node-dot.done{background:var(--accent-green);color:#0C2E1E;border-color:var(--accent-green)}
+.level-node-dot.active-dot{background:var(--accent-purple);color:#fff;border-color:var(--accent-purple);box-shadow:0 0 0 4px var(--accent-purple-glow)}
+.level-node-dot.locked{background:var(--bg-elevated);color:var(--text-muted);border-color:var(--border)}
+.level-node-content{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 16px;transition:all var(--transition)}
+.level-node:not(.is-locked):hover .level-node-content{border-color:var(--border-bright);background:var(--bg-hover)}
+.level-node.is-active .level-node-content{border-color:var(--accent-purple);background:var(--accent-purple-glow)}
+.level-node.is-done .level-node-content{border-color:var(--accent-green-dim)}
+.level-node.is-locked .level-node-content{opacity:.5}
+.level-node-title{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.level-node-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);flex-wrap:wrap}
+.xp-tag{color:var(--accent-purple);font-weight:500}
+
+/* ── LESSON VIEW ── */
+#view-lesson{height:calc(100vh - 57px);padding:0;margin:-2rem -2.5rem}
+#view-lesson.active{display:grid !important;grid-template-columns:1fr 1fr}
+.lesson-pane{overflow-y:auto;padding:1.75rem}
+.breadcrumb{font-size:12px;color:var(--text-muted);margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.breadcrumb span.crumb-link{cursor:pointer;color:var(--accent-purple)}
+.breadcrumb span.crumb-link:hover{text-decoration:underline}
+.lesson-header{margin-bottom:1.5rem}
+.lesson-body h3{font-size:1rem;font-weight:600;margin:.4rem 0 .6rem;color:var(--text-primary)}
+.lesson-body p{font-size:14px;line-height:1.7;color:var(--text-secondary);margin-bottom:1rem}
+.lesson-body code{font-family:var(--font-mono);font-size:13px;background:var(--bg-elevated);color:#C4ADFF;padding:2px 6px;border-radius:4px}
+.lesson-body ul{font-size:14px;color:var(--text-secondary);line-height:1.8;padding-left:1.25rem;margin-bottom:1rem}
+.lesson-body ul li code{font-family:var(--font-mono);font-size:12px;background:var(--bg-elevated);color:#C4ADFF;padding:1px 5px;border-radius:3px}
+.concept-block{background:var(--bg-elevated);border:1px solid var(--border-bright);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1rem;border-left:3px solid var(--accent-purple)}
+.concept-block .cb-label{font-size:11px;font-weight:500;color:var(--accent-purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.concept-block code{font-size:13px;display:block;margin-top:.5rem;line-height:1.7;white-space:pre;font-family:var(--font-mono);background:transparent;color:var(--text-primary);padding:0}
+.lesson-actions{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap}
+
+/* ── SANDBOX ── */
+.sandbox-pane{display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--bg-surface);overflow:hidden}
+.sandbox-topbar{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.sandbox-topbar-left{font-size:13px;color:var(--text-secondary);font-weight:500;font-family:var(--font-mono)}
+.editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.editor-wrap{flex:1;padding:1rem;overflow:auto;background:var(--bg-base)}
+.editor-wrap textarea{width:100%;height:100%;min-height:220px;background:transparent;border:none;outline:none;color:var(--text-primary);font-family:var(--font-mono);font-size:13px;line-height:1.8;resize:none;caret-color:var(--accent-purple);tab-size:4}
+.editor-wrap textarea::selection{background:var(--accent-purple-dim)}
+.output-area{border-top:1px solid var(--border);padding:.75rem 1rem;min-height:90px;max-height:160px;overflow-y:auto;font-family:var(--font-mono);font-size:12px;line-height:1.7;background:var(--bg-base)}
+.output-label{font-size:11px;color:var(--text-muted);margin-bottom:.4rem;font-family:var(--font-sans);font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.output-ok{color:var(--accent-green)}
+.output-err{color:var(--accent-red)}
+.output-info{color:var(--text-muted)}
+.sandbox-actions{display:flex;align-items:center;gap:8px;padding:.65rem 1rem;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg-surface)}
+
+/* ── AI COACH ── */
+.ai-coach-panel{position:fixed;bottom:1.5rem;right:1.5rem;z-index:500;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ai-coach-bubble{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),#9B6BFF);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulseAI 3s ease-in-out infinite;font-size:22px;border:2px solid rgba(255,255,255,0.15);color:#fff;flex-shrink:0}
+@keyframes pulseAI{0%,100%{box-shadow:0 0 0 0 rgba(124,92,252,0.4)}50%{box-shadow:0 0 0 10px rgba(124,92,252,0)}}
+.ai-coach-drawer{width:320px;background:var(--bg-surface);border:1px solid var(--border-bright);border-radius:var(--radius-xl);overflow:hidden;display:none;box-shadow:0 24px 60px rgba(0,0,0,0.5);flex-direction:column;animation:fadeSlideIn 0.25s ease both}
+.ai-coach-drawer.open{display:flex}
+.ai-drawer-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ai-drawer-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),#9B6BFF);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0}
+.ai-drawer-name{font-size:13px;font-weight:600}
+.ai-drawer-status{font-size:11px;color:var(--accent-green);display:flex;align-items:center;gap:4px}
+.ai-drawer-status::before{content:'';width:6px;height:6px;background:var(--accent-green);border-radius:50%;display:inline-block}
+.ai-close-btn{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:4px}
+.ai-close-btn:hover{background:var(--bg-hover);color:var(--text-primary)}
+.ai-chat-area{padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-height:240px;overflow-y:auto;flex:1}
+.ai-msg{font-size:13px;line-height:1.6;background:var(--bg-elevated);border-radius:var(--radius-md);padding:10px 13px;color:var(--text-primary)}
+.ai-msg.user-msg{background:var(--accent-purple-glow);border:1px solid var(--accent-purple-dim);margin-left:20px}
+.ai-input-row{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.ai-input-row input{flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-size:13px;outline:none;font-family:var(--font-sans)}
+.ai-input-row input:focus{border-color:var(--accent-purple)}
+.ai-input-row input::placeholder{color:var(--text-muted)}
+.ai-send-btn{background:var(--accent-purple);border:none;border-radius:var(--radius-sm);color:#fff;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ai-send-btn:hover{background:#8E6FFD}
+
+/* ── PROFILE ── */
+#view-profile{padding:2rem 2.5rem;overflow-y:auto}
+.profile-header{display:flex;align-items:flex-end;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),var(--accent-green));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;flex-shrink:0;color:#fff}
+.profile-why-box{background:var(--bg-surface);border:1px solid var(--accent-purple-dim);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+.profile-why-label{font-size:11px;font-weight:500;color:var(--accent-purple);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;text-align:center}
+.s-num{font-size:1.6rem;font-weight:600;margin-bottom:2px}
+.s-label{font-size:12px;color:var(--text-muted)}
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.achievement{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;text-align:center;transition:all var(--transition)}
+.achievement.earned{border-color:var(--accent-purple-dim)}
+.achievement.earned:hover{border-color:var(--accent-purple);background:var(--accent-purple-glow)}
+.achievement.locked-ach{opacity:.35}
+.achievement-icon{font-size:1.5rem;margin-bottom:.35rem}
+.achievement-name{font-size:11px;font-weight:500;color:var(--text-secondary)}
+
+/* ── SCHEMA ── */
+#view-schema{padding:2rem 2.5rem;overflow-y:auto}
+.schema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1.25rem}
+.schema-table{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+.schema-table-header{padding:.75rem 1rem;background:var(--bg-elevated);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.schema-field{display:flex;align-items:center;justify-content:space-between;padding:8px 1rem;border-bottom:1px solid var(--border);font-size:12px}
+.schema-field:last-child{border-bottom:none}
+.field-name{font-family:var(--font-mono);color:var(--text-primary);font-weight:500}
+.field-type{font-family:var(--font-mono);color:var(--accent-purple);font-size:11px}
+.field-pk{background:var(--accent-amber);color:#2E1C00;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:600}
+.field-fk{background:var(--accent-green-dim);color:var(--accent-green);border-radius:3px;padding:1px 5px;font-size:10px;font-weight:600}
+.schema-note{font-size:11px;color:var(--text-muted);padding:.5rem 1rem;font-style:italic}
+.stack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:1rem}
+.stack-card{background:var(--bg-elevated);border:1px solid var(--border-bright);border-radius:var(--radius-md);padding:1rem}
+.stack-card-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+.stack-card p{font-size:13px;color:var(--text-primary);line-height:1.8}
+
+/* ── LEVEL UP OVERLAY ── */
+.levelup-overlay{position:fixed;inset:0;background:rgba(12,14,20,0.85);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.levelup-overlay.show{display:flex}
+@keyframes scaleIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+.levelup-card{background:var(--bg-surface);border:1px solid var(--accent-purple-dim);border-radius:var(--radius-xl);padding:2.5rem 2rem;text-align:center;max-width:360px;width:90%;animation:scaleIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both}
+.levelup-badge{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),var(--accent-green));margin:0 auto 1.25rem;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 40px var(--accent-purple-glow)}
+.levelup-xp-bar{height:6px;background:var(--border);border-radius:3px;margin:1rem 0;overflow:hidden}
+.levelup-xp-fill{height:100%;background:linear-gradient(90deg,var(--accent-purple),var(--accent-green));border-radius:3px;animation:fillBar 1s 0.3s ease both;width:0}
+@keyframes fillBar{from{width:0}to{width:100%}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:10px}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-grid-bg"></div>
+  <div class="landing-glow"></div>
+  <div class="landing-content">
+    <div class="landing-eyebrow">✦ Powered by AI · Learn by doing</div>
+    <h1 class="landing-headline">Learn to code.<br><span>Level by level.</span></h1>
+    <p class="landing-sub">An RPG-style learning platform where your AI coach guides you from zero to full-stack — one micro-lesson at a time.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary btn-lg" onclick="goTo('onboarding')">Begin your quest →</button>
+      <button class="btn btn-ghost btn-lg" onclick="goTo('app')">Skip intro (demo)</button>
+    </div>
+    <div class="landing-stats">
+      <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Chapters</div></div>
+      <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Micro-levels</div></div>
+      <div class="stat-item"><div class="stat-num">AI</div><div class="stat-label">Code coach</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: ONBOARDING -->
+<div id="screen-onboarding" class="screen">
+  <div class="onboard-shell">
+    <div class="onboard-progress-bar"><div class="onboard-progress-fill" id="ob-progress" style="width:25%"></div></div>
+
+    <!-- Step 1 -->
+    <div class="onboard-step active" id="ob-step-1">
+      <div class="onboard-q-num">Question 1 of 4</div>
+      <h2 class="onboard-q-text">What sparked your curiosity about coding today?</h2>
+      <p class="onboard-q-sub">There's no wrong answer — this helps us build the right path for you.</p>
+      <div class="option-grid">
+        <div class="option-card" onclick="selectOption(this,'spark','career')"><div class="option-icon">🚀</div><div><div class="option-label">Career change</div><div class="option-desc">Break into tech or switch roles</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'spark','idea')"><div class="option-icon">💡</div><div><div class="option-label">Building an idea</div><div class="option-desc">I have a product or app in mind</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'spark','curious')"><div class="option-icon">🔬</div><div><div class="option-label">Pure curiosity</div><div class="option-desc">I just want to understand how it works</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'spark','money')"><div class="option-icon">💰</div><div><div class="option-label">Making more money</div><div class="option-desc">Freelance, raise, or new income stream</div></div></div>
+      </div>
+      <div class="onboard-nav"><span style="font-size:13px;color:var(--text-muted)">CodeQuest AI</span><button class="btn btn-primary" onclick="nextStep(2)">Continue →</button></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="onboard-step" id="ob-step-2">
+      <div class="onboard-q-num">Question 2 of 4</div>
+      <h2 class="onboard-q-text">If you could build any digital superpower overnight, what would it be?</h2>
+      <p class="onboard-q-sub">This shapes which projects you'll build along the way.</p>
+      <div class="option-grid">
+        <div class="option-card" onclick="selectOption(this,'power','automate')"><div class="option-icon">⚡</div><div><div class="option-label">Automating boring tasks</div><div class="option-desc">Scripts that work while you sleep</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'power','app')"><div class="option-icon">📱</div><div><div class="option-label">Launching an app or website</div><div class="option-desc">Go from idea to live product</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'power','data')"><div class="option-icon">📊</div><div><div class="option-label">Analyzing complex data</div><div class="option-desc">Spot patterns others can't see</div></div></div>
+        <div class="option-card" onclick="selectOption(this,'power','security')"><div class="option-icon">🛡️</div><div><div class="option-label">Hacking / security</div><div class="option-desc">Understand how systems get exploited</div></div></div>
+      </div>
+      <div class="onboard-nav"><button class="btn btn-ghost" onclick="nextStep(1)">← Back</button><button class="btn btn-primary" onclick="nextStep(3)">Continue →</button></div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="onboard-step" id="ob-step-3">
+      <div class="onboard-q-num">Question 3 of 4</div>
+      <h2 class="onboard-q-text">How will mastering this change your life in the next 12 months?</h2>
+      <p class="onboard-q-sub">Be specific — the more real it feels, the stronger your motivation stays.</p>
+      <textarea class="onboard-textarea" id="ob-vision" rows="4" placeholder="e.g. I'll finally build the inventory app my small business needs, save 10 hours a week on manual work, and have a real skill to show employers..." oninput="onVisionType()"></textarea>
+      <div class="ai-encouragement" id="ai-enc">
+        <div class="ai-avatar-sm">✦</div>
+        <div class="ai-enc-text" id="ai-enc-text">That's a powerful vision. Keep going...</div>
+      </div>
+      <div class="onboard-nav"><button class="btn btn-ghost" onclick="nextStep(2)">← Back</button><button class="btn btn-primary" onclick="nextStep(4)">Continue →</button></div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="onboard-step" id="ob-step-4">
+      <div class="onboard-q-num">Question 4 of 4</div>
+      <h2 class="onboard-q-text">Why is today the perfect day to start?</h2>
+      <p class="onboard-q-sub">Not tomorrow. Not next week. Right now. Make a small commitment to yourself.</p>
+      <div class="commitment-box">
+        <div style="font-size:2rem;margin-bottom:.75rem">✦</div>
+        <h3>Your quest begins the moment you say yes</h3>
+        <p>Every expert was once exactly where you are. The only difference: they started.</p>
+        <div class="commitment-check">
+          <input type="checkbox" id="ob-commit" onchange="checkCommit()"/>
+          <label for="ob-commit">I commit to 15 minutes a day on this quest.</label>
+        </div>
+      </div>
+      <div class="onboard-nav">
+        <button class="btn btn-ghost" onclick="nextStep(3)">← Back</button>
+        <button class="btn btn-primary btn-lg" id="ob-launch-btn" onclick="launchApp()" disabled style="opacity:.4;cursor:not-allowed">Launch my quest ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: MAIN APP -->
+<div id="screen-app" class="screen">
+
+  <!-- Nav -->
+  <nav class="app-nav">
+    <div class="nav-logo"><div class="nav-logo-icon">✦</div>CodeQuest AI</div>
+    <div class="nav-center">
+      <button class="nav-tab active" onclick="switchView('map',this)">Map</button>
+      <button class="nav-tab" onclick="switchView('lesson',this)">Lesson</button>
+      <button class="nav-tab" onclick="switchView('schema',this)">DB Schema</button>
+      <button class="nav-tab" onclick="switchView('profile',this)">Profile</button>
+    </div>
+    <div class="nav-right">
+      <div class="streak-chip">🔥 <span id="streak-count">3</span> day streak</div>
+      <div class="xp-chip"><span class="xp-icon">✦</span> <span id="nav-xp">320</span> XP</div>
+      <div class="avatar" onclick="switchView('profile', document.querySelectorAll('.nav-tab')[3])">CQ</div>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label">Your journey</div>
+      <div class="sidebar-item active" onclick="switchNavItem(this,'map')"><span class="sidebar-item-icon">🗺</span>Quest map</div>
+      <div class="sidebar-item" onclick="switchNavItem(this,'profile')"><span class="sidebar-item-icon">🏆</span>Achievements</div>
+
+      <div class="sidebar-section-label">Ch. 1 · Island of Logic</div>
+      <div class="sidebar-level-item done" onclick="switchView('lesson',null)"><div class="level-dot"></div>Variables &amp; types</div>
+      <div class="sidebar-level-item done" onclick="switchView('lesson',null)"><div class="level-dot"></div>Operators</div>
+      <div class="sidebar-level-item active-level" onclick="switchView('lesson',null)"><div class="level-dot"></div>Conditionals ← now</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Loops</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Functions</div>
+
+      <div class="sidebar-section-label">Ch. 2 · Array Forest</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Lists &amp; arrays</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Dictionaries</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>List comprehensions</div>
+
+      <div class="sidebar-section-label">Ch. 3 · Full-Stack Kingdom</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>DOM manipulation</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Fetch &amp; APIs</div>
+      <div class="sidebar-level-item locked"><div class="level-dot"></div>Build a REST API</div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <!-- MAP VIEW -->
+      <div id="view-map" class="view active">
+        <div class="map-header">
+          <h2>Your quest map</h2>
+          <p style="font-size:14px;margin-top:.25rem">Complete each level to unlock the next chapter. You are on level 3.</p>
+        </div>
+        <div class="chapter-scroll">
+
+          <!-- Chapter 1 -->
+          <div>
+            <div class="chapter-title-row">
+              <div class="chapter-icon c1">🏝</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <h3>Chapter 1 · The Island of Logic</h3>
+                  <span class="pill pill-green">In progress</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Python fundamentals — variables, control flow, functions</div>
+              </div>
+            </div>
+            <div class="level-track" style="margin-top:.75rem">
+              <div class="level-node is-done" onclick="switchView('lesson',null)">
+                <div class="level-node-dot done">✓</div>
+                <div class="level-node-content"><div class="level-node-title">1.1 · Variables &amp; Data Types</div><div class="level-node-meta"><span class="xp-tag">+20 XP</span><span>·</span><span>4 min</span><span>·</span><span>✓ Completed</span></div></div>
+              </div>
+              <div class="level-node is-done" onclick="switchView('lesson',null)">
+                <div class="level-node-dot done">✓</div>
+                <div class="level-node-content"><div class="level-node-title">1.2 · Arithmetic &amp; Comparison Operators</div><div class="level-node-meta"><span class="xp-tag">+20 XP</span><span>·</span><span>5 min</span><span>·</span><span>✓ Completed</span></div></div>
+              </div>
+              <div class="level-node is-active" onclick="switchView('lesson',null)">
+                <div class="level-node-dot active-dot">3</div>
+                <div class="level-node-content"><div class="level-node-title">1.3 · Conditionals — if / elif / else</div><div class="level-node-meta"><span class="xp-tag">+25 XP</span><span>·</span><span>5 min</span><span>·</span><span style="color:var(--accent-purple)">▶ Current level</span></div></div>
+              </div>
+              <div class="level-node is-locked">
+                <div class="level-node-dot locked">🔒</div>
+                <div class="level-node-content"><div class="level-node-title">1.4 · Loops — for &amp; while</div><div class="level-node-meta"><span class="xp-tag">+25 XP</span><span>·</span><span>5 min</span><span>·</span><span>Locked</span></div></div>
+              </div>
+              <div class="level-node is-locked">
+                <div class="level-node-dot locked">🔒</div>
+                <div class="level-node-content"><div class="level-node-title">1.5 · Functions &amp; Scope</div><div class="level-node-meta"><span class="xp-tag">+30 XP</span><span>·</span><span>5 min</span><span>·</span><span>Locked</span></div></div>
+              </div>
+              <div class="level-node is-locked">
+                <div class="level-node-dot locked">🔒</div>
+                <div class="level-node-content"><div class="level-node-title">1.6 · Chapter Boss: Logic Puzzle</div><div class="level-node-meta"><span class="xp-tag">+50 XP</span><span>·</span><span>5 min</span><span>·</span><span style="color:var(--accent-amber)">🏆 Boss level</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapter 2 -->
+          <div>
+            <div class="chapter-title-row">
+              <div class="chapter-icon c2">🌲</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <h3>Chapter 2 · The Array Forest</h3>
+                  <span class="pill" style="background:var(--bg-elevated);color:var(--text-muted)">Locked</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Lists, dicts, iteration — finish Ch.1 to unlock</div>
+              </div>
+            </div>
+            <div class="level-track" style="margin-top:.75rem;opacity:.4;pointer-events:none">
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">2.1 · Lists &amp; Indexing</div><div class="level-node-meta"><span class="xp-tag">+25 XP</span></div></div></div>
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">2.2 · Dictionaries</div><div class="level-node-meta"><span class="xp-tag">+25 XP</span></div></div></div>
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">2.3 · List Comprehensions</div><div class="level-node-meta"><span class="xp-tag">+30 XP</span></div></div></div>
+            </div>
+          </div>
+
+          <!-- Chapter 3 -->
+          <div>
+            <div class="chapter-title-row">
+              <div class="chapter-icon c3">🏰</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <h3>Chapter 3 · The Full-Stack Kingdom</h3>
+                  <span class="pill" style="background:var(--bg-elevated);color:var(--text-muted)">Locked</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px">HTML/CSS, DOM, APIs, databases — the real world awaits</div>
+              </div>
+            </div>
+            <div class="level-track" style="margin-top:.75rem;opacity:.4;pointer-events:none">
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">3.1 · HTML &amp; CSS Fundamentals</div><div class="level-node-meta"><span class="xp-tag">+30 XP</span></div></div></div>
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">3.2 · JavaScript &amp; the DOM</div><div class="level-node-meta"><span class="xp-tag">+35 XP</span></div></div></div>
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">3.3 · REST APIs with Fetch</div><div class="level-node-meta"><span class="xp-tag">+40 XP</span></div></div></div>
+              <div class="level-node is-locked"><div class="level-node-dot locked">🔒</div><div class="level-node-content"><div class="level-node-title">3.4 · Build a REST API (Python + Flask)</div><div class="level-node-meta"><span class="xp-tag">+50 XP</span></div></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LESSON VIEW -->
+      <div id="view-lesson" class="view">
+        <!-- Left: Instructions -->
+        <div class="lesson-pane">
+          <div class="lesson-header">
+            <div class="breadcrumb">
+              <span class="crumb-link" onclick="switchView('map',document.querySelectorAll('.nav-tab')[0])">Quest map</span>
+              <span>›</span><span>Ch. 1</span><span>›</span><span>Level 1.3</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:.5rem;flex-wrap:wrap">
+              <span class="pill pill-purple">Level 1.3</span>
+              <span class="pill" style="background:var(--bg-elevated);color:var(--text-muted)">⏱ ~5 min</span>
+              <span class="pill" style="background:var(--bg-elevated);color:var(--accent-purple)">+25 XP</span>
+            </div>
+            <h2>Conditionals — if / elif / else</h2>
+          </div>
+          <div class="lesson-body">
+            <p>Code rarely runs the same way twice. Conditionals let your program <strong style="color:var(--text-primary);font-weight:500">make decisions</strong> based on data — like a fork in a road.</p>
+            <div class="concept-block">
+              <div class="cb-label">Core concept</div>
+              <p style="font-size:13px;margin:0 0 .5rem;color:var(--text-secondary)">An <code>if</code> statement checks whether a condition is <code>True</code>. If it is, it runs that block. Otherwise it falls to <code>elif</code> or <code>else</code>.</p>
+              <code>if condition:
+    # runs when True
+elif other_condition:
+    # runs when first was False
+else:
+    # runs when all above failed</code>
+            </div>
+            <h3>Your challenge</h3>
+            <p>A traveller arrives at the gate. Your code must check their <code>reputation</code> score and grant access accordingly:</p>
+            <ul>
+              <li>Score <strong style="color:var(--text-primary)">≥ 80</strong> → print <code>"Access granted. Welcome, hero."</code></li>
+              <li>Score <strong style="color:var(--text-primary)">≥ 50</strong> → print <code>"You may enter, but be cautious."</code></li>
+              <li>Anything else → print <code>"Turn back. You are not welcome here."</code></li>
+            </ul>
+            <div class="concept-block" style="border-left-color:var(--accent-green);margin-top:1rem">
+              <div class="cb-label" style="color:var(--accent-green)">Hint</div>
+              <p style="font-size:13px;margin:0;color:var(--text-secondary)">Remember: Python uses indentation (4 spaces) to define code blocks. Not curly braces. Order your conditions from most specific to least specific.</p>
+            </div>
+            <div class="lesson-actions">
+              <button class="btn btn-primary" onclick="runCode()">▶ Run code</button>
+              <button class="btn btn-ghost" onclick="openAI()">Ask Aria ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sandbox -->
+        <div class="sandbox-pane">
+          <div class="sandbox-topbar">
+            <div class="sandbox-topbar-left">main.py</div>
+            <span class="pill" style="background:var(--bg-elevated);color:var(--text-muted);font-size:11px">Python 3.11</span>
+          </div>
+          <div class="editor-area">
+            <div class="editor-wrap">
+              <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">reputation = 75
+
+# Write your conditional logic below:
+
+</textarea>
+            </div>
+            <div class="output-area">
+              <div class="output-label">Output</div>
+              <div id="output-content" class="output-info">Press ▶ Run to see output...</div>
+            </div>
+          </div>
+          <div class="sandbox-actions">
+            <button class="btn btn-green btn-sm" onclick="runCode()">▶ Run</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetCode()">↺ Reset</button>
+            <button class="btn btn-ghost btn-sm" onclick="submitCode()" style="margin-left:auto">Submit ✓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHEMA VIEW -->
+      <div id="view-schema" class="view">
+        <h2>Database schema</h2>
+        <p style="font-size:14px;margin-top:.35rem">PostgreSQL schema for CodeQuest AI. All tables use UUID primary keys.</p>
+        <div class="schema-grid">
+          <div class="schema-table">
+            <div class="schema-table-header">👤 users</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">email</span><span class="field-type">text unique</span></div>
+            <div class="schema-field"><span class="field-name">username</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">avatar_url</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">created_at</span><span class="field-type">timestamptz</span></div>
+            <div class="schema-field"><span class="field-name">last_active_at</span><span class="field-type">timestamptz</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">💬 onboarding_responses</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">user_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → users</span></span></div>
+            <div class="schema-field"><span class="field-name">spark_motivation</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">superpower_goal</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">vision_statement</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">commitment_accepted</span><span class="field-type">boolean</span></div>
+            <div class="schema-field"><span class="field-name">created_at</span><span class="field-type">timestamptz</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">📚 chapters</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">slug</span><span class="field-type">text unique</span></div>
+            <div class="schema-field"><span class="field-name">title</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">order_index</span><span class="field-type">integer</span></div>
+            <div class="schema-field"><span class="field-name">unlock_xp_required</span><span class="field-type">integer</span></div>
+            <div class="schema-field"><span class="field-name">icon</span><span class="field-type">text</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">🎯 levels</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">chapter_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → chapters</span></span></div>
+            <div class="schema-field"><span class="field-name">slug</span><span class="field-type">text unique</span></div>
+            <div class="schema-field"><span class="field-name">title</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">instructions_md</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">starter_code</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">solution_tests</span><span class="field-type">jsonb</span></div>
+            <div class="schema-field"><span class="field-name">xp_reward</span><span class="field-type">integer</span></div>
+            <div class="schema-field"><span class="field-name">order_index</span><span class="field-type">integer</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">📈 user_progress</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">user_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → users</span></span></div>
+            <div class="schema-field"><span class="field-name">level_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → levels</span></span></div>
+            <div class="schema-field"><span class="field-name">status</span><span class="field-type">enum(locked,active,done)</span></div>
+            <div class="schema-field"><span class="field-name">attempts</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">xp_earned</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">completed_at</span><span class="field-type">timestamptz</span></div>
+            <div class="schema-note">unique(user_id, level_id)</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">⚡ user_stats</div>
+            <div class="schema-field"><span class="field-name">user_id</span><span><span class="field-pk">PK</span> <span class="field-fk">FK</span></span></div>
+            <div class="schema-field"><span class="field-name">total_xp</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">current_streak_days</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">longest_streak_days</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">levels_completed</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">last_activity_date</span><span class="field-type">date</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">💬 ai_coach_sessions</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">user_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → users</span></span></div>
+            <div class="schema-field"><span class="field-name">level_id</span><span><span class="field-fk">FK</span> <span class="field-type">uuid → levels</span></span></div>
+            <div class="schema-field"><span class="field-name">messages</span><span class="field-type">jsonb[]</span></div>
+            <div class="schema-field"><span class="field-name">hint_count</span><span class="field-type">integer default 0</span></div>
+            <div class="schema-field"><span class="field-name">started_at</span><span class="field-type">timestamptz</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-table-header">🏆 achievements</div>
+            <div class="schema-field"><span class="field-name">id</span><span><span class="field-pk">PK</span> <span class="field-type">uuid</span></span></div>
+            <div class="schema-field"><span class="field-name">slug</span><span class="field-type">text unique</span></div>
+            <div class="schema-field"><span class="field-name">title</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">icon</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">xp_bonus</span><span class="field-type">integer</span></div>
+            <div class="schema-field"><span class="field-name">condition_type</span><span class="field-type">text</span></div>
+            <div class="schema-field"><span class="field-name">condition_value</span><span class="field-type">integer</span></div>
+          </div>
+        </div>
+        <h3 style="margin-top:2rem;margin-bottom:.5rem">Recommended tech stack</h3>
+        <div class="stack-grid">
+          <div class="stack-card"><div class="stack-card-label">Frontend</div><p>Next.js 14<br>TypeScript<br>Tailwind CSS<br>Framer Motion<br>Monaco Editor</p></div>
+          <div class="stack-card"><div class="stack-card-label">Backend</div><p>Supabase (Postgres + Auth)<br>Edge Functions (Deno)<br>Pyodide (in-browser Python)<br>Redis (streaks / XP cache)</p></div>
+          <div class="stack-card"><div class="stack-card-label">AI layer</div><p>Claude API (Sonnet 4.6)<br>Streaming responses<br>Socratic system prompt<br>Context: level + user code</p></div>
+          <div class="stack-card"><div class="stack-card-label">Infrastructure</div><p>Vercel (hosting)<br>Supabase Cloud<br>Upstash Redis<br>Sentry (error tracking)</p></div>
+        </div>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div id="view-profile" class="view">
+        <div class="profile-header">
+          <div class="profile-avatar-lg">CQ</div>
+          <div>
+            <h2 id="profile-name">CodeQuest Hero</h2>
+            <p style="font-size:13px;margin-top:2px">Started their quest today · Level 4 Apprentice</p>
+          </div>
+        </div>
+        <div class="profile-why-box">
+          <div class="profile-why-label">✦ Your why</div>
+          <p id="profile-why" style="font-size:14px;font-style:italic;color:var(--text-primary)">"I want to finally build the tool my business needs and stop paying developers for things I could do myself."</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="s-num" style="color:var(--accent-purple)" id="stat-xp">320</div><div class="s-label">Total XP</div></div>
+          <div class="stat-card"><div class="s-num" style="color:var(--accent-amber)">🔥 3</div><div class="s-label">Day streak</div></div>
+          <div class="stat-card"><div class="s-num" style="color:var(--accent-green)" id="stat-levels">2</div><div class="s-label">Levels done</div></div>
+        </div>
+        <h3 style="margin-bottom:.75rem">Achievements</h3>
+        <div class="achievements-grid">
+          <div class="achievement earned"><div class="achievement-icon">🚀</div><div class="achievement-name">First step</div></div>
+          <div class="achievement earned"><div class="achievement-icon">🔥</div><div class="achievement-name">3-day streak</div></div>
+          <div class="achievement earned"><div class="achievement-icon">🧠</div><div class="achievement-name">Logic master</div></div>
+          <div class="achievement locked-ach"><div class="achievement-icon">🌲</div><div class="achievement-name">Forest walker</div></div>
+          <div class="achievement locked-ach"><div class="achievement-icon">🏰</div><div class="achievement-name">Kingdom built</div></div>
+          <div class="achievement locked-ach"><div class="achievement-icon">⚡</div><div class="achievement-name">Speed coder</div></div>
+          <div class="achievement locked-ach"><div class="achievement-icon">🏆</div><div class="achievement-name">Ch.1 boss</div></div>
+          <div class="achievement locked-ach"><div class="achievement-icon">🤖</div><div class="achievement-name">AI whisperer</div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- AI Coach (always visible in app) -->
+  <div class="ai-coach-panel">
+    <div class="ai-coach-drawer" id="ai-drawer">
+      <div class="ai-drawer-header">
+        <div class="ai-drawer-avatar">✦</div>
+        <div>
+          <div class="ai-drawer-name">Aria · AI Code Coach</div>
+          <div class="ai-drawer-status">Online · watching your code</div>
+        </div>
+        <button class="ai-close-btn" onclick="toggleAI()">×</button>
+      </div>
+      <div class="ai-chat-area" id="ai-chat">
+        <div class="ai-msg">Hey! I'm Aria 👋 I'm watching your sandbox. Instead of giving answers, I ask guiding questions. What do you think <code style="font-family:var(--font-mono);background:var(--bg-base);padding:1px 5px;border-radius:3px">reputation >= 80</code> evaluates to when reputation is 75?</div>
+      </div>
+      <div class="ai-input-row">
+        <input type="text" id="ai-input" placeholder="Ask Aria a question..." onkeydown="if(event.key==='Enter')sendAIMsg()"/>
+        <button class="ai-send-btn" onclick="sendAIMsg()">↑</button>
+      </div>
+    </div>
+    <div class="ai-coach-bubble" onclick="toggleAI()" title="Chat with Aria, your AI coach">✦</div>
+  </div>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-card">
+    <div class="levelup-badge">⭐</div>
+    <div class="pill pill-purple" style="margin-bottom:.75rem">Level complete!</div>
+    <h2 style="margin-bottom:.5rem">You cracked it.</h2>
+    <p style="font-size:14px;margin-bottom:1rem">Conditionals mastered. Your logic is sharp.<br>The gate to level 1.4 is now open.</p>
+    <div class="levelup-xp-bar"><div class="levelup-xp-fill" id="levelup-xp-fill"></div></div>
+    <div id="levelup-xp-text" style="font-size:13px;color:var(--accent-green);font-weight:500;margin-bottom:1.25rem">+25 XP earned · Total: 345 XP</div>
+    <button class="btn btn-primary btn-lg" onclick="closeLevelUp()" style="width:100%">Continue to level 1.4 →</button>
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+const state = {
+  currentStep: 1,
+  onboard: { spark: null, power: null, vision: '', committed: false },
+  xp: 320,
+  streak: 3,
+  levelsCompleted: 2
+};
+
+const STARTER_CODE = `reputation = 75\n\n# Write your conditional logic below:\n\n`;
+
+/* ─── SCREEN NAVIGATION ─── */
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  // Sync nav tab highlight when entering app
+  if (screen === 'app') {
+    setActiveTab(document.querySelector('.nav-tab'));
+    showView('map');
+  }
+}
+
+/* ─── ONBOARDING ─── */
+function selectOption(el, key, value) {
+  el.closest('.option-grid').querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.onboard[key] = value;
+}
+
+function nextStep(step) {
+  const cur = document.getElementById('ob-step-' + state.currentStep);
+  if (cur) cur.classList.remove('active');
+  state.currentStep = step;
+  if (step > 4) { launchApp(); return; }
+  const next = document.getElementById('ob-step-' + step);
+  if (next) {
+    // Re-trigger animation on back navigation
+    next.classList.remove('active');
+    void next.offsetWidth;
+    next.classList.add('active');
+  }
+  const fills = {1:25, 2:50, 3:75, 4:100};
+  document.getElementById('ob-progress').style.width = (fills[step] || 100) + '%';
+}
+
+let visionTimer;
+const encouragements = [
+  "That's a powerful reason. Clarity like this is what separates people who start from people who finish.",
+  "Love the specificity. The more concrete your vision, the more fuel you'll have on hard days.",
+  "This is exactly the kind of 'why' that keeps people going when it gets tough. Hold onto it.",
+  "Wow — you've really thought about this. That clarity will carry you far."
+];
+let encIdx = 0;
+
+function onVisionType() {
+  const val = document.getElementById('ob-vision').value;
+  state.onboard.vision = val;
+  clearTimeout(visionTimer);
+  const enc = document.getElementById('ai-enc');
+  if (val.length > 30) {
+    visionTimer = setTimeout(() => {
+      document.getElementById('ai-enc-text').textContent = encouragements[encIdx % encouragements.length];
+      encIdx++;
+      enc.classList.add('show');
+    }, 900);
+  } else {
+    enc.classList.remove('show');
+  }
+}
+
+function checkCommit() {
+  const checked = document.getElementById('ob-commit').checked;
+  const btn = document.getElementById('ob-launch-btn');
+  btn.disabled = !checked;
+  btn.style.opacity = checked ? '1' : '0.4';
+  btn.style.cursor = checked ? 'pointer' : 'not-allowed';
+  state.onboard.committed = checked;
+}
+
+function launchApp() {
+  const vision = document.getElementById('ob-vision') ? document.getElementById('ob-vision').value.trim() : '';
+  if (vision) {
+    document.getElementById('profile-why').textContent = '"' + vision + '"';
+  }
+  goTo('app');
+}
+
+/* ─── APP VIEW SWITCHING ─── */
+function setActiveTab(el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.remove('active');
+    v.style.display = 'none';
+  });
+  const el = document.getElementById('view-' + name);
+  if (!el) return;
+  if (name === 'lesson') {
+    el.style.display = 'grid';
+  } else {
+    el.style.display = 'block';
+  }
+  el.classList.add('active');
+}
+
+function switchView(name, tabEl) {
+  showView(name);
+  if (tabEl) setActiveTab(tabEl);
+  // Sync profile stats when visiting profile
+  if (name === 'profile') {
+    document.getElementById('stat-xp').textContent = state.xp;
+    document.getElementById('stat-levels').textContent = state.levelsCompleted;
+  }
+  // Close AI drawer when not in lesson
+  if (name !== 'lesson') {
+    document.getElementById('ai-drawer').classList.remove('open');
+  }
+}
+
+function switchNavItem(el, view) {
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  showView(view);
+  // sync top nav tab
+  const tabMap = {map:0, profile:3};
+  if (tabMap[view] !== undefined) {
+    setActiveTab(document.querySelectorAll('.nav-tab')[tabMap[view]]);
+  }
+}
+
+/* ─── SANDBOX / CODE RUNNER ─── */
+function getReputation(code) {
+  const m = code.match(/reputation\s*=\s*(\d+)/);
+  return m ? parseInt(m[1]) : null;
+}
+
+function runCode() {
+  const code = document.getElementById('code-editor').value;
+  const out = document.getElementById('output-content');
+  out.className = '';
+
+  const rep = getReputation(code);
+  if (rep === null) {
+    out.className = 'output-err';
+    out.textContent = 'NameError: reputation is not defined. Make sure you keep the first line.';
+    return;
+  }
+
+  const hasIf    = /\bif\b/.test(code);
+  const hasElif  = /\belif\b/.test(code);
+  const hasElse  = /\belse\b/.test(code);
+  const hasPrint = /\bprint\s*\(/.test(code);
+  const hasGrant    = code.includes('Access granted');
+  const hasCaution  = code.includes('be cautious');
+  const hasTurnBack = code.includes('Turn back');
+
+  if (!hasIf) {
+    out.className = 'output-info';
+    out.textContent = 'No if statement found. Try starting with: if reputation >= 80:';
+    return;
+  }
+  if (!hasPrint) {
+    out.className = 'output-err';
+    out.textContent = 'No output. You need print() inside your if/elif/else blocks.';
+    return;
+  }
+  if (hasGrant && hasCaution && hasTurnBack && hasIf && hasElif && hasElse) {
+    out.className = 'output-ok';
+    if (rep >= 80)      out.textContent = 'Access granted. Welcome, hero.';
+    else if (rep >= 50) out.textContent = 'You may enter, but be cautious.';
+    else                out.textContent = 'Turn back. You are not welcome here.';
+    return;
+  }
+  if (hasGrant && !hasCaution) {
+    out.className = 'output-info';
+    out.textContent = 'Getting there! You have the first branch. Now add an elif for reputation >= 50.';
+    return;
+  }
+  out.className = 'output-info';
+  out.textContent = 'Hmm, not quite right. Check that you have all three branches: if, elif, and else — each with a print().';
+}
+
+function resetCode() {
+  document.getElementById('code-editor').value = STARTER_CODE;
+  const out = document.getElementById('output-content');
+  out.className = 'output-info';
+  out.textContent = 'Press ▶ Run to see output...';
+}
+
+function submitCode() {
+  const code = document.getElementById('code-editor').value;
+  const hasAll = code.includes('Access granted') && code.includes('be cautious') && code.includes('Turn back');
+  const hasStructure = /\bif\b/.test(code) && /\belif\b/.test(code) && /\belse\b/.test(code);
+  if (hasAll && hasStructure) {
+    triggerLevelUp();
+  } else {
+    runCode();
+    setTimeout(() => openAI(), 300);
+  }
+}
+
+/* ─── LEVEL UP ─── */
+function triggerLevelUp() {
+  state.xp += 25;
+  state.levelsCompleted += 1;
+  document.getElementById('nav-xp').textContent = state.xp;
+  document.getElementById('levelup-xp-text').textContent = '+25 XP earned · Total: ' + state.xp + ' XP';
+  // Reset and replay the fill animation
+  const fill = document.getElementById('levelup-xp-fill');
+  fill.style.animation = 'none';
+  void fill.offsetWidth;
+  fill.style.animation = 'fillBar 1s 0.3s ease both';
+  document.getElementById('levelup-overlay').classList.add('show');
+}
+
+function closeLevelUp() {
+  document.getElementById('levelup-overlay').classList.remove('show');
+  switchView('map', document.querySelectorAll('.nav-tab')[0]);
+}
+
+/* ─── AI COACH ─── */
+const aiReplies = [
+  "Good question! Think about it this way — what does >= actually check? Try working backwards from the output you want.",
+  "You're on the right track! What would happen if reputation is exactly 50? Which branch should fire?",
+  "In Python, = assigns a value and == compares. Inside an if condition, which one do you need?",
+  "Python cares about indentation. Every line inside your if/elif/else block needs 4 spaces of indent. Does your code do that?",
+  "Try tracing manually: reputation = 75. Is 75 >= 80 true or false? So which branch runs?",
+  "Almost! Look at the order of your conditions. Should you check >= 80 or >= 50 first? Think about what happens if you check the smaller one first with a high score."
+];
+let aiReplyIndex = 0;
+
+function toggleAI() {
+  document.getElementById('ai-drawer').classList.toggle('open');
+}
+
+function openAI() {
+  document.getElementById('ai-drawer').classList.add('open');
+}
+
+function sendAIMsg() {
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const chat = document.getElementById('ai-chat');
+
+  // User bubble
+  const userDiv = document.createElement('div');
+  userDiv.className = 'ai-msg user-msg';
+  userDiv.textContent = msg;
+  chat.appendChild(userDiv);
+  input.value = '';
+  chat.scrollTop = chat.scrollHeight;
+
+  // Typing indicator
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'ai-msg';
+  typingDiv.style.color = 'var(--text-muted)';
+  typingDiv.textContent = 'Aria is thinking...';
+  chat.appendChild(typingDiv);
+  chat.scrollTop = chat.scrollHeight;
+
+  setTimeout(() => {
+    typingDiv.style.color = '';
+    typingDiv.textContent = aiReplies[aiReplyIndex % aiReplies.length];
+    aiReplyIndex++;
+    chat.scrollTop = chat.scrollHeight;
+  }, 900);
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Make sure the map view is visible by default in the app
+  showView('map');
+  document.getElementById('code-editor').value = STARTER_CODE;
+});
+</script>
+</body>
+</html>
